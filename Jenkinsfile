@@ -1,43 +1,23 @@
-
 pipeline {
-    agent any
+    agent { label 'windows-docker' }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Build') {
             steps {
-                echo 'Checking Python application'
-                bat 'python -m py_compile app.py'
+                bat 'docker build -t localhost:5000/java-app:1 .'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Executing automated tests'
-                bat 'python -m unittest app'
+                bat 'docker run --rm localhost:5000/java-app:1'
             }
         }
 
-        stage('Run Application') {
+        stage('Push') {
             steps {
-                echo 'Running Python application'
-                bat 'python app.py'
+                bat 'docker push localhost:5000/java-app:1'
             }
-        }
-    }
-
-    post {
-        success {
-            echo 'CI Pipeline completed successfully'
-        }
-
-        failure {
-            echo 'CI Pipeline failed'
         }
     }
 }
